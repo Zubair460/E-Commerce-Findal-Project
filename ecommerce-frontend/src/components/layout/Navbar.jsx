@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const Navbar = ({ onSearch }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const { cartItems, totalQuantity, totalAmount } = useSelector((state) => state.cart);
+
 
   const navLinks = [
     { name: 'Men Collection', href: '/men' },
