@@ -1,18 +1,11 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
 
 const Navbar = ({ onSearch }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const { cartItems, totalQuantity, totalAmount } = useSelector((state) => state.cart);
-
-
-  const navLinks = [
-    { name: 'Men Collection', href: '/men' },
-    { name: 'Women', href: '/women' },
-    { name: 'Child', href: '/child' },
-    { name: 'Electronic', href: '/electronic' },
-  ];
+  const { totalQuantity } = useSelector((state) => state.cart);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -27,25 +20,11 @@ const Navbar = ({ onSearch }) => {
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          
           {/* Brand Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <a href="/" className="text-2xl font-bold tracking-tight text-indigo-600">
-              ShopBrand
-            </a>
-          </div>
-
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex md:space-x-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-gray-700 hover:text-indigo-600 px-2 py-2 text-sm font-medium transition-colors duration-200"
-              >
-                {link.name}
-              </a>
-            ))}
+            <Link to="/" className="text-2xl font-bold tracking-tight text-indigo-600">
+              Zestora
+            </Link>
           </div>
 
           {/* Desktop Search Bar & Cart */}
@@ -70,23 +49,27 @@ const Navbar = ({ onSearch }) => {
             </form>
 
             {/* Cart Icon */}
-            <a href="/cart" aria-label="Shopping Cart" className="relative text-gray-700 hover:text-indigo-600 p-2">
+            <Link to="/cart" aria-label="Shopping Cart" className="relative text-gray-700 hover:text-indigo-600 p-2">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               <span className="absolute top-1 right-1 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
-                0
+                {totalQuantity || 0}
               </span>
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Hamburger Button */}
           <div className="flex items-center md:hidden space-x-2">
-            <a href="/cart" aria-label="Shopping Cart" className="relative text-gray-700 p-2">
+            <Link to="/cart" aria-label="Shopping Cart" className="relative text-gray-700 p-2">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-            </a>
+              <span className="absolute top-1 right-1 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                {totalQuantity || 0}
+              </span>
+            </Link>
+
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle Menu"
@@ -108,7 +91,7 @@ const Navbar = ({ onSearch }) => {
 
       {/* Mobile Dropdown Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-4 space-y-3">
+        <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-4">
           {/* Mobile Search Bar */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <input
@@ -128,19 +111,6 @@ const Navbar = ({ onSearch }) => {
               </svg>
             </button>
           </form>
-
-          {/* Mobile Navigation Links */}
-          <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50"
-              >
-                {link.name}
-              </a>
-            ))}
-          </div>
         </div>
       )}
     </nav>
