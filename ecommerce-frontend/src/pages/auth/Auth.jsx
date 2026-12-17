@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { login, signup } from "../../features/auth/authSlice";
 import { useNavigate } from "react-router-dom";
-// import { signup, login } from "./AuthSlice"; // Adjust import path if needed
 
 export default function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);

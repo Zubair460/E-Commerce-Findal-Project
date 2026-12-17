@@ -6,6 +6,7 @@ const Navbar = ({ onSearch }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { totalQuantity } = useSelector((state) => state.cart);
+  const { currentUser } = useSelector((state) => state.auth);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -27,7 +28,7 @@ const Navbar = ({ onSearch }) => {
             </Link>
           </div>
 
-          {/* Desktop Search Bar & Cart */}
+          {/* Desktop Search Bar, Cart & Profile */}
           <div className="hidden md:flex items-center space-x-4">
             <form onSubmit={handleSearchSubmit} className="relative">
               <input
@@ -57,6 +58,27 @@ const Navbar = ({ onSearch }) => {
                 {totalQuantity || 0}
               </span>
             </Link>
+
+            {/* User Profile / Login Link */}
+            {currentUser ? (
+              <Link
+                to="/dashboard"
+                aria-label="User Dashboard"
+                className="flex items-center space-x-2 text-gray-700 hover:text-indigo-600 p-1.5 rounded-full hover:bg-gray-100 transition"
+              >
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold uppercase">
+                  {currentUser.username ? currentUser.username[0] : 'U'}
+                </div>
+                <span className="text-sm font-medium">{currentUser.username}</span>
+              </Link>
+            ) : (
+              <Link
+                to="/auth"
+                className="px-4 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-full transition"
+              >
+                Login
+              </Link>
+            )}
           </div>
 
           {/* Mobile Hamburger Button */}
@@ -91,7 +113,7 @@ const Navbar = ({ onSearch }) => {
 
       {/* Mobile Dropdown Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-4">
+        <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-4 space-y-3">
           {/* Mobile Search Bar */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <input
@@ -111,6 +133,30 @@ const Navbar = ({ onSearch }) => {
               </svg>
             </button>
           </form>
+
+          {/* Mobile Profile / Login Link */}
+          <div className="pt-2 border-t border-gray-100">
+            {currentUser ? (
+              <Link
+                to="/dashboard"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center space-x-3 py-2 text-gray-700 hover:text-indigo-600 font-medium"
+              >
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold uppercase">
+                  {currentUser.username ? currentUser.username[0] : 'U'}
+                </div>
+                <span>My Profile ({currentUser.username})</span>
+              </Link>
+            ) : (
+              <Link
+                to="/auth"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block w-full text-center py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg"
+              >
+                Login / Sign Up
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </nav>

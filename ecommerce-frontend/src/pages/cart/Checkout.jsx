@@ -2,14 +2,21 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+
 import { clearCart } from '../../features/auth/cart/cartSlice';
+import { createOrder } from '../../features/orders/ordersSlice';
 
 export default function Checkout() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { cartItems, totalAmount } = useSelector(
+  // Redux State
+  const { cartItems = [], totalAmount = 0 } = useSelector(
     (state) => state.cart
+  );
+
+  const currentUser = useSelector(
+    (state) => state.auth?.currentUser
   );
 
   // Shipping Options
@@ -71,13 +78,22 @@ export default function Checkout() {
     });
   };
 
-  // Place Order and Generate Receipt
+  // Place Order
   const handlePlaceOrder = (e) => {
     e.preventDefault();
+
+    if (!cartItems.length) {
+      return;
+    }
 
     const newOrder = {
       orderNumber: `ORD-${Date.now()}`,
       orderDate: new Date().toLocaleString(),
+
+      userId:
+        currentUser?.id ||
+        currentUser?.email ||
+        'guest',
 
       customer: { ...formData },
 
@@ -90,10 +106,13 @@ export default function Checkout() {
       grandTotal: grandTotal,
 
       paymentMethod: formData.paymentMethod,
-      status: 'Confirmed',
+      status: 'Pending',
     };
 
-    // Save Receipt
+    // Save Order in Redux
+    dispatch(createOrder(newOrder));
+
+    // Generate Receipt
     setOrderReceipt(newOrder);
 
     // Clear Cart
@@ -107,8 +126,6 @@ export default function Checkout() {
   if (orderReceipt) {
     return (
       <div className="min-h-screen bg-gray-100 py-10 px-4">
-
-        {/* Print Styling */}
 
         <style>
           {`
@@ -202,7 +219,7 @@ export default function Checkout() {
                 Date: {orderReceipt.orderDate}
               </p>
 
-              <span className="inline-block mt-2 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
+              <span className="inline-block mt-2 bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">
                 {orderReceipt.status}
               </span>
 
@@ -286,7 +303,7 @@ export default function Checkout() {
                       </td>
 
                       <td className="p-3 text-right">
-                        ${Number(item.totalPrice).toFixed(2)}
+                        ${Number(item.totalPrice ?? item.price * item.quantity).toFixed(2)}
                       </td>
 
                     </tr>
@@ -685,7 +702,7 @@ export default function Checkout() {
                 </span>
 
                 <span className="font-medium text-gray-900">
-                  ${Number(item.totalPrice).toFixed(2)}
+                  ${Number(item.totalPrice ?? item.price * item.quantity).toFixed(2)}
                 </span>
 
               </div>
