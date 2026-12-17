@@ -1,10 +1,11 @@
 
-import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
-import { clearCart } from '../../features/auth/cart/cartSlice';
-import { createOrder } from '../../features/orders/ordersSlice';
+import { clearCart } from "../../features/auth/cart/cartSlice";
+import { createOrder } from "../../features/orders/ordersSlice";
 
 export default function Checkout() {
   const dispatch = useDispatch();
@@ -12,7 +13,7 @@ export default function Checkout() {
 
   // Redux State
   const { cartItems = [], totalAmount = 0 } = useSelector(
-    (state) => state.cart
+    (state) => state.cart || {}
   );
 
   const currentUser = useSelector(
@@ -22,41 +23,41 @@ export default function Checkout() {
   // Shipping Options
   const shippingOptions = [
     {
-      id: 'standard',
-      name: 'Standard Delivery',
-      days: '5–7 business days',
+      id: "standard",
+      name: "Standard Delivery",
+      days: "5–7 business days",
       price: 5,
-      description: 'Affordable standard shipping',
+      description: "Affordable standard shipping",
     },
     {
-      id: 'express',
-      name: 'Express Delivery',
-      days: '2–3 business days',
+      id: "express",
+      name: "Express Delivery",
+      days: "2–3 business days",
       price: 10,
-      description: 'Faster delivery for your order',
+      description: "Faster delivery for your order",
     },
     {
-      id: 'urgent',
-      name: 'Urgent Delivery',
-      days: '1 business day',
+      id: "urgent",
+      name: "Urgent Delivery",
+      days: "1 business day",
       price: 20,
-      description: 'Priority delivery',
+      description: "Priority delivery",
     },
   ];
 
   // States
   const [selectedShipping, setSelectedShipping] =
-    useState('standard');
+    useState("standard");
 
   const [orderReceipt, setOrderReceipt] = useState(null);
 
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    address: '',
-    city: '',
-    paymentMethod: 'cod',
+    fullName: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    paymentMethod: "cod",
   });
 
   // Selected Shipping
@@ -78,14 +79,41 @@ export default function Checkout() {
     });
   };
 
+  // Handle Shipping Selection
+  const handleShippingChange = (e) => {
+    const selectedId = e.target.value;
+
+    setSelectedShipping(selectedId);
+
+    const selectedOption = shippingOptions.find(
+      (option) => option.id === selectedId
+    );
+
+    toast.info(`${selectedOption.name} selected!`, {
+      position: "top-right",
+      autoClose: 2000,
+      theme: "colored",
+    });
+  };
+
   // Place Order
   const handlePlaceOrder = (e) => {
     e.preventDefault();
 
+    // Check Empty Cart
     if (!cartItems.length) {
+      toast.error(
+        "Your cart is empty. Please add products first!",
+        {
+          position: "top-right",
+          autoClose: 3000,
+          theme: "colored",
+        }
+      );
       return;
     }
 
+    // Generate New Order
     const newOrder = {
       orderNumber: `ORD-${Date.now()}`,
       orderDate: new Date().toLocaleString(),
@@ -93,7 +121,7 @@ export default function Checkout() {
       userId:
         currentUser?.id ||
         currentUser?.email ||
-        'guest',
+        "guest",
 
       customer: { ...formData },
 
@@ -106,17 +134,41 @@ export default function Checkout() {
       grandTotal: grandTotal,
 
       paymentMethod: formData.paymentMethod,
-      status: 'Pending',
+      status: "Pending",
     };
 
-    // Save Order in Redux
-    dispatch(createOrder(newOrder));
+    try {
+      // Save Order in Redux
+      dispatch(createOrder(newOrder));
 
-    // Generate Receipt
-    setOrderReceipt(newOrder);
+      // Generate Receipt
+      setOrderReceipt(newOrder);
 
-    // Clear Cart
-    dispatch(clearCart());
+      // Clear Cart
+      dispatch(clearCart());
+
+      // Success Notification
+      toast.success(
+        "Your order has been placed successfully!",
+        {
+          position: "top-right",
+          autoClose: 4000,
+          theme: "colored",
+        }
+      );
+
+    } catch (error) {
+      console.error("Order placement error:", error);
+
+      toast.error(
+        "Something went wrong while placing your order.",
+        {
+          position: "top-right",
+          autoClose: 4000,
+          theme: "colored",
+        }
+      );
+    }
   };
 
   // ==================================
@@ -288,7 +340,6 @@ export default function Checkout() {
                 <tbody>
 
                   {orderReceipt.items.map((item) => (
-
                     <tr
                       key={item.id}
                       className="border-b border-gray-200"
@@ -303,11 +354,13 @@ export default function Checkout() {
                       </td>
 
                       <td className="p-3 text-right">
-                        ${Number(item.totalPrice ?? item.price * item.quantity).toFixed(2)}
+                        ${Number(
+                          item.totalPrice ??
+                          item.price * item.quantity
+                        ).toFixed(2)}
                       </td>
 
                     </tr>
-
                   ))}
 
                 </tbody>
@@ -352,9 +405,9 @@ export default function Checkout() {
               </span>
 
               <span className="font-semibold">
-                {orderReceipt.paymentMethod === 'cod'
-                  ? 'Cash on Delivery'
-                  : 'Credit / Debit Card'}
+                {orderReceipt.paymentMethod === "cod"
+                  ? "Cash on Delivery"
+                  : "Credit / Debit Card"}
               </span>
             </div>
 
@@ -423,7 +476,7 @@ export default function Checkout() {
         <div className="max-w-4xl mx-auto mt-6 text-center no-print">
 
           <button
-            onClick={() => navigate('/products')}
+            onClick={() => navigate("/products")}
             className="bg-gray-800 hover:bg-gray-900 text-white px-8 py-3 rounded-lg font-semibold cursor-pointer"
           >
             Continue Shopping
@@ -452,7 +505,7 @@ export default function Checkout() {
         </p>
 
         <button
-          onClick={() => navigate('/products')}
+          onClick={() => navigate("/products")}
           className="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl cursor-pointer"
         >
           Browse Products
@@ -595,8 +648,8 @@ export default function Checkout() {
                   className={`flex items-center justify-between gap-4 border rounded-xl p-4 cursor-pointer transition
                     ${
                       selectedShipping === option.id
-                        ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600'
-                        : 'border-gray-200 hover:border-indigo-400'
+                        ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600"
+                        : "border-gray-200 hover:border-indigo-400"
                     }`}
                 >
 
@@ -607,9 +660,7 @@ export default function Checkout() {
                       name="shipping"
                       value={option.id}
                       checked={selectedShipping === option.id}
-                      onChange={(e) =>
-                        setSelectedShipping(e.target.value)
-                      }
+                      onChange={handleShippingChange}
                       className="mt-1 accent-indigo-600"
                     />
 
@@ -697,12 +748,15 @@ export default function Checkout() {
                   {item.name}
 
                   <span className="text-gray-400">
-                    {' '}× {item.quantity}
+                    {" "}× {item.quantity}
                   </span>
                 </span>
 
                 <span className="font-medium text-gray-900">
-                  ${Number(item.totalPrice ?? item.price * item.quantity).toFixed(2)}
+                  ${Number(
+                    item.totalPrice ??
+                    item.price * item.quantity
+                  ).toFixed(2)}
                 </span>
 
               </div>
